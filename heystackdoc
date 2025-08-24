@@ -1,0 +1,590 @@
+
+Overview
+Documentation
+New
+Learn
+Integrations
+Blog
+New
+deepset
+💼 Announcing Haystack Enterprise: Best Practices and Support 
+What is Haystack?
+Installation
+Prerequisites
+🤖 Basic Agent with Haystack
+⚙️ Advanced Agent Configurations
+Next Steps
+Demos
+Get Started
+Haystack is an open-source AI framework to build custom production-grade LLM applications such as AI agents, powerful RAG applications, and scalable search systems.
+
+Installation
+Use pip to install Haystack:
+
+pip install haystack-ai
+For more details, refer to our documentation.
+
+Prerequisites
+To run the example, you’ll need:
+
+A SerperDev API Key for web search
+Credentials for the model provider of your choice (e.g. OpenAI, Anthropic, Gemini, Amazon Bedrock)
+🤖 Basic Agent with Haystack
+You can build a working agent in just a few lines with the Agent component. It takes in a user question, decides whether to use a tool (like web search), and returns a response without manual routing.
+
+Below is a minimal example using SerperDevWebSearch component as a tool with different models:
+
+OpenAI
+Anthropic
+Amazon Bedrock
+Google Gemini
+More Providers
+import os
+
+from haystack.components.agents import Agent
+from haystack.components.generators.chat import OpenAIChatGenerator
+from haystack.dataclasses import ChatMessage
+from haystack.tools import ComponentTool
+from haystack.components.websearch import SerperDevWebSearch
+
+os.environ["OPENAI_API_KEY"] = "<YOUR OPENAI API KEY>"
+os.environ["SERPERDEV_API_KEY"] = "<YOUR SERPERDEV API KEY>"
+
+search_tool = ComponentTool(component=SerperDevWebSearch())
+
+basic_agent = Agent(
+    chat_generator=OpenAIChatGenerator(model="gpt-4o-mini"),
+    system_prompt="You are a helpful web agent.",
+    tools=[search_tool],
+)
+
+result = basic_agent.run(messages=[ChatMessage.from_user("When was the first version of Haystack released?")])
+
+print(result['last_message'].text)
+⚙️ Advanced Agent Configurations
+Once you’ve built your first agent, it’s simple to extend its capabilities to fit more advanced use cases. Haystack is designed to be modular and customizable, so you can easily fine-tune how your agent behaves, how tools return data, and how that data flows between components.
+
+Here’s how to evolve the basic agent into a more advanced one:
+
+🛠️ Customize the Tool
+In the basic example, the SerperDevWebSearch component was turned into a tool with default behavior. For more control, you can:
+
+Add name and description to the tool for the LLM to better understand when to use it.
+Convert the tool’s outputs (e.g. Document objects) into strings using outputs_to_string so they can be directly used in prompts.
+Save tool outputs into the agent’s internal state using outputs_to_state, making them accessible to future steps in the reasoning process.
+from haystack.tools import ComponentTool
+from haystack.components.websearch import SerperDevWebSearch
+
+def doc_to_string(documents) -> str:
+    result_str = ""
+    for document in documents:
+        result_str += f"File Content for {document.meta['link']}: {document.content}\n\n"
+    return result_str
+
+search_tool = ComponentTool(
+    component=SerperDevWebSearch(top_k=5),
+    name="web_search", 
+    description="Search the web for up-to-date information on any topic",
+    outputs_to_string={"source": "documents", "handler": doc_to_string}, # Convert Documents' content into strings before passing it back to the LLM
+    outputs_to_state={"documents": {"source": "documents"}}, # Save Documents into Agent's state
+)
+🧠 Enhance Agent Behavior
+The Agent itself can also be configured to handle more advanced tasks:
+
+Custom system_prompt guides the agent’s personality and tool usage strategy.
+exit_conditions let you define when the agent should stop reasoning (e.g., once it produces a final text response or calls a listed tool).
+state_schema defines the shape of internal memor, e.g., to store retrieved documents between steps.
+streaming_callback allows you to stream partial results, trace tool usage, and debug tool-agent interaction live.
+from haystack.components.generators.utils import print_streaming_chunk
+from haystack.components.agents import Agent
+from haystack.components.generators.chat import OpenAIChatGenerator
+from haystack.dataclasses import ChatMessage, Document
+
+agent = Agent(
+    chat_generator=OpenAIChatGenerator(model="gpt-4o-mini"),
+    system_prompt="""
+    You are a helpful assistant that has access to web. User's ask you questions and you provide answers.
+    Use the tools that you're provided with to get information. Don't use your own knowledge.
+    Make sure the information that you retrieved is enough to resolve the user query.
+    """,
+    tools=[search_tool],
+    exit_conditions=["text"], # Stop agent execution when there's a text response
+    state_schema={"documents":{"type":list[Document]}}, # Define Agent state schema for saved documents 
+    streaming_callback=print_streaming_chunk # Display streaming output chunks and print tool calls and tool call results
+)
+
+agent_results = agent.run(messages=[ChatMessage.from_user("What are some popular use cases for AI agents?")])
+print(agent_results["last_message"].text)
+
+## See the Documents saved in the Agent state
+agent_results["documents"]
+With just a few lines of configuration, your agent becomes more transparent, stateful, and useful. This flexible design allows you to build powerful multi-step assistants that reason, retrieve, and act intelligently without writing custom orchestration code from scratch.
+
+For a hands-on guide on how to create an tool-calling agent that can use both components and pipelines as tools, see our tutorial.
+
+Next Steps
+Implement a Multi-Agent System
+Create a RAG Pipeline
+Deploy Haystack Applications as REST APIs and MCP Tools
+
+OpenRouterChatGenerator
+This component enables chat completion with any model hosted on OpenRouter.
+
+Suggest Edits
+Most common position in a pipeline	After a ChatPromptBuilder
+Mandatory init variables	“api_key”: An OpenRouter API key. Can be set with OPENROUTER_API_KEY env variable or passed to init() method.
+Mandatory run variables	“messages:” A list of ChatMessage objects
+Output variables	“replies”: A list of ChatMessage objects
+API reference	OpenRouter
+GitHub link	https://github.com/deepset-ai/haystack-core-integrations/tree/main/integrations/openrouter
+Overview
+The OpenRouterChatGenerator enables you to use models from multiple providers (such as openai/gpt-4o, anthropic/claude-3.5-sonnet, and others) by making chat completion calls to the OpenRouter API.
+
+This generator also supports OpenRouter-specific features such as:
+
+Provider routing and model fallback that are configurable with the generation_kwargs parameter during initialization or runtime.
+Custom HTTP headers that can be supplied using the extra_headers parameter.
+This component uses the same ChatMessage format as other Haystack Chat Generators for structured input and output. For more information, see the ChatMessage documentation.
+
+It is also fully compatible with Haystack Tools and Toolsets that allow function-calling capabilities with supported models.
+
+Initialization
+To use this integration, you must have an active OpenRouter subscription with sufficient credits and an API key. You can provide it with the OPENROUTER_API_KEY environment variable or by using a Secret.
+
+Then, install the openrouter-haystack integration:
+
+Shell
+
+pip install openrouter-haystack
+Streaming
+OpenRouterChatGenerator supports streaming responses from the LLM, allowing tokens to be emitted as they are generated. To enable streaming, pass a callable to the streaming_callback parameter during initialization.
+
+Usage
+On its own
+Python
+
+from haystack.dataclasses import ChatMessage
+from haystack_integrations.components.generators.openrouter import OpenRouterChatGenerator
+
+client = OpenRouterChatGenerator()
+response = client.run(
+    [ChatMessage.from_user("What are Agentic Pipelines? Be brief.")]
+)
+print(response["replies"][0].text)
+With streaming and model routing:
+
+Python
+
+from haystack.dataclasses import ChatMessage
+from haystack_integrations.components.generators.openrouter import OpenRouterChatGenerator
+
+client = OpenRouterChatGenerator(model="openrouter/auto", 
+streaming_callback=lambda chunk: print(chunk.content, end="", flush=True))
+
+response = client.run(
+    [ChatMessage.from_user("What are Agentic Pipelines? Be brief.")]
+    )
+
+# check the model used for the response
+print("\n\n Model used: ", response["replies"][0].meta["model"])
+In a pipeline
+Python
+
+from haystack import Pipeline
+from haystack.components.builders import ChatPromptBuilder
+from haystack.dataclasses import ChatMessage
+from haystack_integrations.components.generators.openrouter import OpenRouterChatGenerator
+
+prompt_builder = ChatPromptBuilder()
+llm = OpenRouterChatGenerator(model="openai/gpt-4o-mini")
+
+pipe = Pipeline()
+pipe.add_component("builder", prompt_builder)
+pipe.add_component("llm", llm)
+pipe.connect("builder.prompt", "llm.messages")
+
+messages = [
+    ChatMessage.from_system("Give brief answers."),
+    ChatMessage.from_user("Tell me about {{city}}")
+]
+
+response = pipe.run(
+    data={"builder": {"template": messages,
+                      "template_variables": {"city": "Berlin"}}}
+)
+print(response)
+Updated 3 months ago
+
+OpenAIGenerator
+
+
+utorial: Creating Your First QA Pipeline with Retrieval-Augmentation
+
+Last Updated: June 10, 2025
+Level: Beginner
+Time to complete: 10 minutes
+Components Used: InMemoryDocumentStore, SentenceTransformersDocumentEmbedder, SentenceTransformersTextEmbedder, InMemoryEmbeddingRetriever, PromptBuilder, OpenAIChatGenerator
+Prerequisites: You must have an OpenAI API Key.
+Goal: After completing this tutorial, you’ll have learned the new prompt syntax and how to use PromptBuilder and OpenAIChatGenerator to build a generative question-answering pipeline with retrieval-augmentation.
+Overview
+This tutorial shows you how to create a generative question-answering pipeline using the retrieval-augmentation ( RAG) approach with Haystack. The process involves four main components: SentenceTransformersTextEmbedder for creating an embedding for the user query, InMemoryBM25Retriever for fetching relevant documents, PromptBuilder for creating a template prompt, and OpenAIChatGenerator for generating responses.
+
+For this tutorial, you’ll use the Wikipedia pages of Seven Wonders of the Ancient World as Documents, but you can replace them with any text you want.
+
+Preparing the Colab Environment
+Enable GPU Runtime in Colab
+Set logging level to INFO
+Installing Haystack
+Install Haystack and other required packages with pip:
+
+%%bash
+
+pip install haystack-ai
+pip install "datasets>=2.6.1"
+pip install "sentence-transformers>=4.1.0"
+Fetching and Indexing Documents
+You’ll start creating your question answering system by downloading the data and indexing the data with its embeddings to a DocumentStore.
+
+In this tutorial, you will take a simple approach to writing documents and their embeddings into the DocumentStore. For a full indexing pipeline with preprocessing, cleaning and splitting, check out our tutorial on Preprocessing Different File Types.
+
+Initializing the DocumentStore
+Initialize a DocumentStore to index your documents. A DocumentStore stores the Documents that the question answering system uses to find answers to your questions. In this tutorial, you’ll be using the InMemoryDocumentStore.
+
+from haystack.document_stores.in_memory import InMemoryDocumentStore
+
+document_store = InMemoryDocumentStore()
+InMemoryDocumentStore is the simplest DocumentStore to get started with. It requires no external dependencies and it’s a good option for smaller projects and debugging. But it doesn’t scale up so well to larger Document collections, so it’s not a good choice for production systems. To learn more about the different types of external databases that Haystack supports, see DocumentStore Integrations.
+
+The DocumentStore is now ready. Now it’s time to fill it with some Documents.
+
+Fetch the Data
+You’ll use the Wikipedia pages of Seven Wonders of the Ancient World as Documents. We preprocessed the data and uploaded to a Hugging Face Space: Seven Wonders. Thus, you don’t need to perform any additional cleaning or splitting.
+
+Fetch the data and convert it into Haystack Documents:
+
+from datasets import load_dataset
+from haystack import Document
+
+dataset = load_dataset("bilgeyucel/seven-wonders", split="train")
+docs = [Document(content=doc["content"], meta=doc["meta"]) for doc in dataset]
+Initalize a Document Embedder
+To store your data in the DocumentStore with embeddings, initialize a SentenceTransformersDocumentEmbedder with the model name and call warm_up() to download the embedding model.
+
+If you’d like, you can use a different Embedder for your documents.
+
+from haystack.components.embedders import SentenceTransformersDocumentEmbedder
+
+doc_embedder = SentenceTransformersDocumentEmbedder(model="sentence-transformers/all-MiniLM-L6-v2")
+doc_embedder.warm_up()
+Write Documents to the DocumentStore
+Run the doc_embedder with the Documents. The embedder will create embeddings for each document and save these embeddings in Document object’s embedding field. Then, you can write the Documents to the DocumentStore with write_documents() method.
+
+docs_with_embeddings = doc_embedder.run(docs)
+document_store.write_documents(docs_with_embeddings["documents"])
+Building the RAG Pipeline
+The next step is to build a Pipeline to generate answers for the user query following the RAG approach. To create the pipeline, you first need to initialize each component, add them to your pipeline, and connect them.
+
+Initialize a Text Embedder
+Initialize a text embedder to create an embedding for the user query. The created embedding will later be used by the Retriever to retrieve relevant documents from the DocumentStore.
+
+⚠️ Notice that you used sentence-transformers/all-MiniLM-L6-v2 model to create embeddings for your documents before. This is why you need to use the same model to embed the user queries.
+
+from haystack.components.embedders import SentenceTransformersTextEmbedder
+
+text_embedder = SentenceTransformersTextEmbedder(model="sentence-transformers/all-MiniLM-L6-v2")
+Initialize the Retriever
+Initialize a InMemoryEmbeddingRetriever and make it use the InMemoryDocumentStore you initialized earlier in this tutorial. This Retriever will get the relevant documents to the query.
+
+from haystack.components.retrievers.in_memory import InMemoryEmbeddingRetriever
+
+retriever = InMemoryEmbeddingRetriever(document_store)
+Define a Template Prompt
+Create a custom prompt for a generative question answering task using the RAG approach. The prompt should take in two parameters: documents, which are retrieved from a document store, and a question from the user. Use the Jinja2 looping syntax to combine the content of the retrieved documents in the prompt.
+
+Next, initialize a PromptBuilder instance with your prompt template. The PromptBuilder, when given the necessary values, will automatically fill in the variable values and generate a complete prompt. This approach allows for a more tailored and effective question-answering experience.
+
+from haystack.components.builders import ChatPromptBuilder
+from haystack.dataclasses import ChatMessage
+
+template = [
+    ChatMessage.from_user(
+        """
+Given the following information, answer the question.
+
+Context:
+{% for document in documents %}
+    {{ document.content }}
+{% endfor %}
+
+Question: {{question}}
+Answer:
+"""
+    )
+]
+
+prompt_builder = ChatPromptBuilder(template=template)
+Initialize a ChatGenerator
+ChatGenerators are the components that interact with large language models (LLMs). Now, set OPENAI_API_KEY environment variable and initialize a OpenAIChatGenerator that can communicate with OpenAI GPT models. As you initialize, provide a model name:
+
+import os
+from getpass import getpass
+from haystack.components.generators.chat import OpenAIChatGenerator
+
+if "OPENAI_API_KEY" not in os.environ:
+    os.environ["OPENAI_API_KEY"] = getpass("Enter OpenAI API key:")
+chat_generator = OpenAIChatGenerator(model="gpt-4o-mini")
+You can replace OpenAIChatGenerator in your pipeline with another ChatGenerator. Check out the full list of chat generators here.
+
+Build the Pipeline
+To build a pipeline, add all components to your pipeline and connect them. Create connections from text_embedder’s “embedding” output to “query_embedding” input of retriever, from retriever to prompt_builder and from prompt_builder to llm. Explicitly connect the output of retriever with “documents” input of the prompt_builder to make the connection obvious as prompt_builder has two inputs (“documents” and “question”).
+
+For more information on pipelines and creating connections, refer to Creating Pipelines documentation.
+
+from haystack import Pipeline
+
+basic_rag_pipeline = Pipeline()
+# Add components to your pipeline
+basic_rag_pipeline.add_component("text_embedder", text_embedder)
+basic_rag_pipeline.add_component("retriever", retriever)
+basic_rag_pipeline.add_component("prompt_builder", prompt_builder)
+basic_rag_pipeline.add_component("llm", chat_generator)
+# Now, connect the components to each other
+basic_rag_pipeline.connect("text_embedder.embedding", "retriever.query_embedding")
+basic_rag_pipeline.connect("retriever", "prompt_builder")
+basic_rag_pipeline.connect("prompt_builder.prompt", "llm.messages")
+That’s it! Your RAG pipeline is ready to generate answers to questions!
+
+Asking a Question
+When asking a question, use the run() method of the pipeline. Make sure to provide the question to both the text_embedder and the prompt_builder. This ensures that the {{question}} variable in the template prompt gets replaced with your specific question.
+
+question = "What does Rhodes Statue look like?"
+
+response = basic_rag_pipeline.run({"text_embedder": {"text": question}, "prompt_builder": {"question": question}})
+
+print(response["llm"]["replies"][0].text)
+Here are some other example questions to test:
+
+examples = [
+    "Where is Gardens of Babylon?",
+    "Why did people build Great Pyramid of Giza?",
+    "What does Rhodes Statue look like?",
+    "Why did people visit the Temple of Artemis?",
+    "What is the importance of Colossus of Rhodes?",
+    "What happened to the Tomb of Mausolus?",
+    "How did Colossus of Rhodes collapse?",
+]
+What’s next
+🎉 Congratulations! You’ve learned how to create a generative QA system for your documents with the RAG approach.
+
+If you liked this tutorial, you may also enjoy:
+
+Filtering Documents with Metadata
+Preprocessing Different File Types
+Creating a Hybrid Retrieval Pipeline
+To stay up to date on the latest Haystack developments, you can subscribe to our newsletter and join Haystack discord community.
+
+Thanks for reading!
+
+Tutorial: Build a Tool-Calling Agent
+
+Last Updated: April 25, 2025
+Level: Beginner
+Time to complete: 15 minutes
+Components Used: Agent, OpenAIChatGenerator, SerperDevWebSearch, ComponentTool, SuperComponent
+Prerequisites: You must have an OpenAI API Key and a SerperDev API Key
+Goal: After completing this tutorial, you’ll have learned how to create an Agent that can use tools both components and pipelines to answer questions and perform tasks.
+Overview
+In this tutorial, you’ll learn how to create an agent that can use tools to answer questions and perform tasks. We’ll explore two approaches:
+
+Using the Agent with a simple web search tool
+Using the Agent with a more complex pipeline with multiple components
+The Agent component allows you to create AI assistants that can use tools to gather information, perform actions, and interact with external systems. It uses a large language model (LLM) to understand user queries and decide which tools to use to answer them.
+
+Preparing the Environment
+First, let’s install Haystack and two other dependencies we’ll need later:
+
+%%bash
+
+pip install haystack-ai docstring-parser trafilatura
+Enter API Keys
+Enter your API keys for OpenAI and SerperDev:
+
+from getpass import getpass
+import os
+
+if "OPENAI_API_KEY" not in os.environ:
+    os.environ["OPENAI_API_KEY"] = getpass("Enter OpenAI API key:")
+if "SERPERDEV_API_KEY" not in os.environ:
+    os.environ["SERPERDEV_API_KEY"] = getpass("Enter SerperDev API key: ")
+Using Agent with a Component as a Tool
+We start with a simple example of using the Agent as a standalone component with a web search tool. The tool can trigger web searches and fetch the search engine results page (SERP) containing the most relevant search hits.
+
+from haystack.components.agents import Agent
+from haystack.components.generators.chat import OpenAIChatGenerator
+from haystack.components.websearch import SerperDevWebSearch
+from haystack.dataclasses import ChatMessage
+from haystack.tools.component_tool import ComponentTool
+
+# Create a web search tool using SerperDevWebSearch
+web_tool = ComponentTool(component=SerperDevWebSearch(), name="web_tool")
+
+# Create the agent with the web search tool
+agent = Agent(chat_generator=OpenAIChatGenerator(model="gpt-4o-mini"), tools=[web_tool])
+
+# Run the agent with a query
+result = agent.run(messages=[ChatMessage.from_user("Find information about Haystack AI framework")])
+
+# Print the final response
+print(result["messages"][-1].text)
+The Agent has a couple of optional parameters that let you customize it’s behavior:
+
+system_prompt for defining a system prompt with instructions for the Agent’s LLM
+exit_conditions that will cause the agent to return. It’s a list of strings and the items can be "text", which means that the Agent will exit as soon as the LLM replies only with a text response, or specific tool names, which make the Agent return right after a tool with that name was called.
+state_schema for the State that is shared across one agent invocation run. It defines extra information – such as documents or context – that tools can read from or write to during execution. You can use this schema to pass parameters that tools can both produce and consume.
+streaming_callback to stream the tokens from the LLM directly to output.
+raise_on_tool_invocation_failure to decide if the agent should raise an exception when a tool invocation fails. If set to False, the exception will be turned into a chat message and passed to the LLM. It can then try to improve with the next tool invocation.
+max_agent_steps to limit how many times the Agent can call tools and prevent endless loops.
+When exit_conditions is set to the default [“text”], you can enable streaming so that we see the tokens of the response while they are being generated.
+
+from haystack.components.generators.utils import print_streaming_chunk
+
+agent = Agent(
+    chat_generator=OpenAIChatGenerator(model="gpt-4o-mini"), tools=[web_tool], streaming_callback=print_streaming_chunk
+)
+
+result = agent.run(messages=[ChatMessage.from_user("Find information about Haystack AI framework")])
+You can easily switch out the ChatGenerator used in the Agent. Currently all of the following ChatGenerators support tools and thus can be used with Agent:
+
+AmazonBedrockChatGenerator
+AnthropicChatGenerator
+AzureOpenAIChatGenerator
+CohereChatGenerator
+GoogleAIGeminiChatGenerator
+HuggingFaceAPIChatGenerator
+HuggingFaceLocalChatGenerator
+MistralChatGenerator
+OllamaChatGenerator
+OpenAIChatGenerator
+VertexAIGeminiChatGenerator
+For example, if you have a HF_API_TOKEN and huggingface_hub[inference]>=0.27.0 installed, all you need to do is replace OpenAIChatGenerator by HuggingFaceAPIChatGenerator and run from haystack.components.generators.chat import HuggingFaceAPIChatGenerator
+
+Using Agent with a Pipeline as Tool
+Now, for a more sophisticated example, let’s build a research assistant that can search the web, fetch content from links, and generate comprehensive answers. In contrast to our previous Agent, we now want to follow the links on the search engine results page, access their content and parse their content through OutputAdapter. We’ll start with a Haystack Pipeline that the Agent can use as a tool:
+
+from haystack.components.builders.answer_builder import AnswerBuilder
+from haystack.components.converters.html import HTMLToDocument
+from haystack.components.converters.output_adapter import OutputAdapter
+from haystack.components.fetchers.link_content import LinkContentFetcher
+from haystack.components.websearch.serper_dev import SerperDevWebSearch
+from haystack.dataclasses import ChatMessage
+from haystack.core.pipeline import Pipeline
+
+search_pipeline = Pipeline()
+
+search_pipeline.add_component("search", SerperDevWebSearch(top_k=10))
+search_pipeline.add_component("fetcher", LinkContentFetcher(timeout=3, raise_on_failure=False, retry_attempts=2))
+search_pipeline.add_component("converter", HTMLToDocument())
+search_pipeline.add_component(
+    "output_adapter",
+    OutputAdapter(
+        template="""
+{%- for doc in docs -%}
+  {%- if doc.content -%}
+  <search-result url="{{ doc.meta.url }}">
+  {{ doc.content|truncate(25000) }}
+  </search-result>
+  {%- endif -%}
+{%- endfor -%}
+""",
+        output_type=str,
+    ),
+)
+
+search_pipeline.connect("search.links", "fetcher.urls")
+search_pipeline.connect("fetcher.streams", "converter.sources")
+search_pipeline.connect("converter.documents", "output_adapter.docs")
+Creating a Tool from a Pipeline
+Next, wrap the search_pipeline inside a SuperComponent and turn it into a tool using ComponentTool. The ComponentTool automatically creates LLM-compatible tool schemas based on the component’s input sockets.
+
+To control what data the ComponentTool should receive and returns, you can optionally define input_mapping and output_mapping. For example, this lets you ensure that only the "query" input of the search_pipeline is mentioned in LLM-compatible tool schema, and only "search_result" is returned from the SuperComponent.
+
+Finally, you can initialize the Agent with the resulting search_tool.
+
+💡 Learn alternative ways of creating tools in Tool and MCPTool documentation pages.
+
+from haystack.core.super_component import SuperComponent
+from haystack.tools import ComponentTool
+from haystack.components.agents import Agent
+from haystack.components.generators.chat import OpenAIChatGenerator
+
+search_component = SuperComponent(
+    pipeline=search_pipeline,
+    input_mapping={"query": ["search.query"]},
+    output_mapping={"output_adapter.output": "search_result"},
+)
+
+search_tool = ComponentTool(
+    name="search",
+    description="Use this tool to search for information on the internet.",
+    component=search_component,
+    outputs_to_string={"source": "search_result"},
+)
+
+agent = Agent(
+    chat_generator=OpenAIChatGenerator(model="gpt-4o-mini"),
+    tools=[search_tool],
+    system_prompt="""
+    You are a deep research assistant.
+    You create comprehensive research reports to answer the user's questions.
+    You use the 'search'-tool to answer any questions.
+    You perform multiple searches until you have the information you need to answer the question.
+    Make sure you research different aspects of the question.
+    Use markdown to format your response.
+    When you use information from the websearch results, cite your sources using markdown links.
+    It is important that you cite accurately.
+    """,
+    exit_conditions=["text"],
+    max_agent_steps=20,
+)
+Our Agent is ready to use! It is good practice to call agent.warm_up() before running an Agent, which makes sure models are loaded in case that’s required.
+
+query = "What are the latest updates on the Artemis moon mission?"
+messages = [ChatMessage.from_user(query)]
+
+agent.warm_up()
+agent_output = agent.run(messages=messages)
+
+print(agent_output["messages"][-1].text)
+To render the Agent response in a markdown format, run the code snippet:
+
+from IPython.display import Markdown, display
+
+display(Markdown(agent_output["messages"][-1].text))
+Let’s break down this last example in the tutorial. The Agent is the main component that orchestrates the interaction between the LLM and tools. We use ComponentTool as a wrapper that allows Haystack components to be used as tools by the agent. The SuperComponent wraps entire pipelines so that they can be used as components and thus also as tools.
+
+We created a sophisticated search pipeline that:
+
+Searches the web using SerperDevWebSearch
+Fetches content from the found links
+Converts HTML content to Documents
+Formats the results for the Agent
+The Agent then uses this pipeline as a tool to gather information and generate comprehensive answers.
+
+By the way, did you know that the Agent is a Haystack component itself? That means you can use and combine an Agent in your pipelines just like any other component!
+
+What’s next
+🎉 Congratulations! You’ve learned how to create a tool-calling Agent with Haystack. You can now:
+
+Create simple agents with basic tools
+Build complex pipelines with multiple components
+Use the Agent component to create sophisticated AI assistants
+Combine web search, content fetching, and document processing in your applications
+If you liked this tutorial, you may also enjoy reusing pipelines from the following examples and make them tools of a powerful Agent:
+
+Build a GitHub Issue Resolver Agent
+Building Fallbacks with Conditional Routing
+To stay up to date on the latest Haystack developments, you can subscribe to our newsletter and join Haystack discord community.
+
+Thanks for reading!
+
+Stars
