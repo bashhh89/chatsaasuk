@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bob's Plumbing - Demo Client Website</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+        .hero {
+            background: #ecf0f1;
+            padding: 60px 0;
+            text-align: center;
+        }
+        .services {
+            padding: 60px 0;
+        }
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .service-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .contact {
+            background: #34495e;
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+        }
+        .btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🔧 Bob's Plumbing Services</h1>
+            <p>Professional Plumbing Solutions for Your Home & Business</p>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h2>24/7 Emergency Plumbing Services</h2>
+            <p>Fast, reliable, and affordable plumbing solutions in your area.</p>
+            <a href="#contact" class="btn">Get Free Quote</a>
+            <a href="tel:555-0123" class="btn">Call Now: (555) 012-3456</a>
+        </div>
+    </section>
+
+    <section class="services">
+        <div class="container">
+            <h2 style="text-align: center;">Our Services</h2>
+            <div class="service-grid">
+                <div class="service-card">
+                    <h3>🚰 Leak Repairs</h3>
+                    <p>Quick detection and repair of all types of water leaks. We fix faucets, pipes, and water heater leaks with guaranteed results.</p>
+                    <ul>
+                        <li>Faucet leak repair</li>
+                        <li>Pipe leak detection</li>
+                        <li>Water heater leaks</li>
+                        <li>Toilet leak fixes</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <h3>🔧 Drain Cleaning</h3>
+                    <p>Professional drain cleaning services to clear clogs and prevent future blockages in your home or business.</p>
+                    <ul>
+                        <li>Kitchen sink clogs</li>
+                        <li>Bathroom drain cleaning</li>
+                        <li>Main line blockages</li>
+                        <li>Preventive maintenance</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <h3>🚽 Toilet Repairs</h3>
+                    <p>Complete toilet repair and installation services. From running toilets to complete replacements.</p>
+                    <ul>
+                        <li>Running toilet fixes</li>
+                        <li>Toilet installation</li>
+                        <li>Flush mechanism repair</li>
+                        <li>Toilet replacement</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <h3>🔥 Water Heater Service</h3>
+                    <p>Water heater installation, repair, and maintenance for both tank and tankless systems.</p>
+                    <ul>
+                        <li>Water heater installation</li>
+                        <li>Repair services</li>
+                        <li>Maintenance plans</li>
+                        <li>Emergency repairs</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <h3>📞 Emergency Services</h3>
+                    <p>24/7 emergency plumbing services for urgent repairs that can't wait until morning.</p>
+                    <ul>
+                        <li>Burst pipe repairs</li>
+                        <li>Sewer backups</li>
+                        <li>No hot water issues</li>
+                        <li>Flooding prevention</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <h3>🏠 Remodeling</h3>
+                    <p>Complete bathroom and kitchen plumbing for your remodeling projects.</p>
+                    <ul>
+                        <li>Bathroom renovations</li>
+                        <li>Kitchen remodeling</li>
+                        <li>Fixture installation</li>
+                        <li>Pipe rerouting</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact" id="contact">
+        <div class="container">
+            <h2>Get Your Free Estimate Today!</h2>
+            <p>Don't let plumbing problems disrupt your day. Contact us now for fast, professional service.</p>
+            <a href="tel:555-0123" class="btn">📞 Call (555) 012-3456</a>
+            <a href="mailto:info@bobsplumbing.com" class="btn">✉️ Email Us</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Bob's Plumbing Services. Licensed & Insured.</p>
+            <p>Serving the greater metropolitan area since 1995</p>
+            <p style="margin-top: 20px; font-size: 12px; opacity: 0.8;">
+                🤖 This demo website includes an AI chatbot that can answer questions about our plumbing services, 
+                provide quotes, and help schedule appointments. Try asking about our services!
+            </p>
+        </div>
+    </footer>
+
+    <!-- CHATBOT WIDGET INTEGRATION -->
+    <!-- This is what clients will add to their websites -->
+    <script 
+        src="http://localhost:3001/widget.js"
+        data-chatbot-id="1"
+        data-team-id="1"
+        data-api-url="http://localhost:3001"
+        data-primary-color="#3498db"
+        data-welcome-message="Hi! I'm Bob's AI assistant. I can help you with plumbing questions, provide quotes, and schedule appointments. How can I help you today?"
+        data-placeholder="Ask about our plumbing services..."
+        data-enable-booking="true"
+        data-booking-url="https://cal.com/bobsplumbing"
+        data-position="bottom-right"
+        data-show-branding="true"
+        data-auto-open="false">
+    </script>
+</body>
+</html>

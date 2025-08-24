@@ -1,0 +1,243 @@
+Documentation for Developer Handover: Chatbot SaaS Project
+1. Project Overview
+The goal of this project is to create a multi-niche chatbot SaaS platform that allows users to embed a specialized chatbot on their websites. The chatbot will serve specific niches and help clients by answering questions related to their niche and booking calls for services.
+The chatbot will be trained by me (the project owner) for each specific niche, and I will manage the clients manually. Over time, the UI will be improved to optimize the user experience. While the UI is not a priority at this stage, it will be enhanced as we onboard more clients and identify user flows.
+The platform will support multiple niches, and the chatbot can be trained and deployed on different client websites. The initial step is to set up a system to train the chatbot, embed it on client websites, and integrate the booking system. The payments will be managed via a SaaS model.
+
+2. Milestones
+First Milestone: Deploying Core System for Training and Embedding
+Deploy a working chatbot system that I can train for specific niches.
+
+
+Allow the system to be embedded on different client websites for their niche-specific needs.
+
+
+Add functionality to book calls with clients.
+
+
+Implement user sign-up and manage payments via the SaaS platform.
+
+
+The UI will not be publicly visible yet but will evolve as we understand user requirements.
+
+
+Second Milestone: Improving Accuracy with Haystack
+Integrate Haystack for more efficient retrieval and search capabilities.
+
+
+Begin training with the added layer to improve chatbot responses.
+
+
+Third Milestone: Improving Accuracy with Langchain
+Implement Langchain to enhance natural language processing (NLP) and accuracy in chatbot responses.
+
+
+
+3. Tech Stack
+Frontend: React (Vite), TypeScript, TailwindCSS, ShadCN
+
+
+Backend: Node.js, Express.js, Supabase (for authentication, database, and storage)
+
+
+Database: PostgreSQL (via Supabase)
+
+
+File Storage: Supabase Storage
+
+
+Authentication: Supabase Auth (JWT-based)
+
+
+Chatbot Core: Qivr (for chatbot management)
+
+
+Additional NLP Tools:
+
+
+Haystack for document retrieval
+
+
+Langchain for advanced NLP workflows
+
+
+Analytics: Plausible Analytics (open-source, lightweight, privacy-friendly)
+
+
+Payment System: SaaS payments via Stripe
+
+
+API & Caching: Implement caching to reduce API costs and improve performance (e.g., using Redis or similar).
+
+
+Hosting: Supabase for database and authentication, Vercel for frontend hosting
+
+
+
+4. Developer Tasks
+Set up Backend Infrastructure:
+
+
+Configure Supabase (auth, database, storage).
+
+
+Implement JWT authentication using Supabase Auth.
+
+
+Create the required tables (kb_docs, profiles, etc.) in the PostgreSQL database.
+
+
+Set up the backend API endpoints for managing the chatbot documents, uploads, deletions, etc.
+
+
+Frontend Integration:
+
+
+Build a simple admin interface to manage the chatbot training documents.
+
+
+Create a user registration page with subscription management (via Stripe).
+
+
+Embed the chatbot on client websites with easy integration scripts.
+
+
+Allow clients to embed the chatbot via a script tag and configure it for their specific niche.
+
+
+Chatbot Integration:
+
+
+Integrate Qivr as the core platform for the chatbot management.
+
+
+Set up a visual interface for me to train the chatbot (Qivr provides this).
+
+
+Enable the chatbot to answer questions from clients and book calls.
+
+
+Implement caching to reduce API calls and improve response times.
+
+
+Analytics & Tracking:
+
+
+Integrate Plausible Analytics to track user activity and chatbot usage.
+
+
+Implement features for tracking chatbot usage to manage costs (e.g., caching responses, tracking API calls).
+
+
+Call Booking System:
+
+
+Integrate a simple call-booking system into the chatbot (possibly via a third-party API).
+
+
+Ensure the chatbot can offer booking times based on available slots.
+
+
+
+5. UI/UX Considerations
+Initial UI: Initially, the UI will be minimal and for internal use. The first focus should be on functionality (training the bot, embedding, etc.).
+
+
+Future UI Improvements: After the core functionality is working, we will improve the UI based on user feedback.
+
+
+User Flows: We will build out user flows as we get customers to better understand their needs.
+
+
+
+6. Open-Source Tools & SDKs
+We are using open-source tools like Qivr, Haystack, Langchain, and Plausible to save costs and speed up development.
+Qivr: This provides an easy-to-use interface to manage and train the chatbot. It helps in setting up the chatbot quickly and efficiently without worrying about the backend complexity.
+
+
+Haystack: Integrates powerful document retrieval for improving search capabilities within the chatbot.
+
+
+Langchain: Used to improve the NLP capabilities of the chatbot, ensuring that it can handle more complex queries.
+
+
+
+7. Key Features to Implement
+Multi-Niche Support: The chatbot should be able to serve different niches. We will train it for each client’s niche, and it will be embedded on their website accordingly.
+
+
+Call Booking: The chatbot should have the ability to book calls with clients, which will be integrated into the system.
+
+
+Analytics and Usage Tracking: Use Plausible Analytics to track bot usage and other metrics.
+
+
+Caching: Cache responses to reduce API costs and enhance performance.
+
+
+
+8. What's Left to Be Done?
+Backend Development: Finish implementing the endpoints for managing chatbot documents, including upload, deletion, and metadata handling.
+
+
+Frontend Development: Set up the basic admin panel for users to interact with and manage their chatbot.
+
+
+Chatbot Training & Integration: Integrate Qivr and Haystack, allowing for training the bot with different documents.
+
+
+Call Booking System: Set up and integrate a call-booking system that clients can use.
+
+
+Payment Integration: Add Stripe or another SaaS payment system for client sign-up and subscription management.
+
+
+Analytics & Tracking: Set up Plausible Analytics and implement caching for API calls.
+
+
+
+9. Conclusion & Next Steps
+Focus on completing the first milestone to get a working system for training the bot, embedding it on client websites, and booking calls.
+
+
+Improve accuracy with Haystack and Langchain for the second and third milestones.
+
+
+Work with the developer to ensure smooth integration of all features, and gradually refine the UI.
+
+
+
+10. Analytics to be tracked
+For the first milestone, where the focus is on deploying the chatbot system and embedding it on client websites, it's important to keep track of the following key metrics to ensure the business remains profitable:
+1. API Costs
+What to track: Monitor the total API usage across all customers, including calls to Qivr, Haystack, Langchain, and any other APIs used by the chatbot.
+
+
+Why it matters: API calls can become expensive, so tracking usage ensures you're aware of how much you're spending per customer. Consider caching answers to minimize unnecessary calls.
+
+
+How to reduce: Cache responses, limit the number of requests per customer, optimize the chatbot’s behavior to reduce redundant calls.
+
+
+2. API Usage Per Customer
+What to track: Measure the number of API calls per customer on a monthly or weekly basis.
+
+
+Why it matters: This helps you understand how much each customer is costing you in terms of API usage and gives insights into customer behavior.
+
+
+How to reduce: Set usage limits for each customer based on their subscription tier or offer an upsell for more usage.
+
+
+
+
+11. Additional Notes
+
+Links Required - 
+
+https://github.com/quivrhq
+https://github.com/plausible/analytics
+https://github.com/deepset-ai/haystack
+https://github.com/langchain-ai/langchain 
+
+

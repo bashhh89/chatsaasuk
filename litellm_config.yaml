@@ -1,0 +1,149 @@
+# LiteLLM Configuration for Multi-Niche Chatbot SaaS
+# Cost management and multi-provider AI routing
+
+model_list:
+  # OpenRouter Models (Primary - FREE!)
+  - model_name: deepseek-r1
+    litellm_params:
+      model: openrouter/deepseek/deepseek-r1-0528:free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_API_KEY
+      headers:
+        HTTP-Referer: "https://chatbot-saas.com"
+        X-Title: "ChatBot SaaS"
+      
+  - model_name: z-ai-glm
+    litellm_params:
+      model: openrouter/z-ai/glm-4.5-air:free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_API_KEY
+      headers:
+        HTTP-Referer: "https://chatbot-saas.com"
+        X-Title: "ChatBot SaaS"
+
+  # Fallback models (if others fail)
+  - model_name: gpt-3.5-turbo-fallback
+    litellm_params:
+      model: openrouter/openai/gpt-3.5-turbo
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_API_KEY
+
+# Router configuration for cost optimization
+router_settings:
+  routing_strategy: "cost-based-routing"  # Route to cheapest first
+  fallback_models: 
+    - "z-ai-glm"
+    - "gpt-3.5-turbo-fallback"
+  cooldown_time: 60  # seconds before retrying failed model
+  retry_policy: 3
+  timeout: 30
+
+# PostgreSQL backend for budget tracking
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/LITELLM_DATABASE_URL
+  store_model_in_db: true
+  
+  # Enable cost tracking
+  use_client_credentials: true
+  track_cost_per_tenant: true
+  
+  # Caching configuration (Redis)
+  cache:
+    type: "redis"
+    host: "localhost"
+    port: 6379
+    ttl: 600  # 10 minutes cache
+    
+  # Custom headers for attribution
+  custom_headers:
+    - "HTTP-Referer"
+    - "X-Title"
+
+# Budget limits and cost management
+budgets:
+  # Global budget limit
+  - budget_id: "global-monthly"
+    max_budget: 100.0  # $100/month global limit
+    time_period: "1mo"
+    budget_duration: "monthly"
+    
+  # Per-customer budget templates
+  - budget_id: "free-tier"
+    max_budget: 5.0    # $5/month for free users
+    time_period: "1mo"
+    budget_duration: "monthly"
+    models: ["deepseek-r1", "z-ai-glm"]
+    
+  - budget_id: "starter-tier"
+    max_budget: 25.0   # $25/month for starter plan
+    time_period: "1mo"
+    budget_duration: "monthly"
+    
+  - budget_id: "pro-tier"
+    max_budget: 100.0  # $100/month for pro plan
+    time_period: "1mo"
+    budget_duration: "monthly"
+
+# Rate limiting (requests per minute/hour)
+rate_limit:
+  rpm: 60       # 60 requests per minute default
+  tpm: 100000   # 100k tokens per minute default
+  
+  # Per-tier rate limits
+  free_tier:
+    rpm: 20
+    tpm: 20000
+    
+  starter_tier:
+    rpm: 60
+    tpm: 60000
+    
+  pro_tier:
+    rpm: 200
+    tpm: 200000
+
+# Caching configuration for cost reduction
+cache_settings:
+  - cache_key: "semantic_cache"
+    type: "semantic"
+    similarity_threshold: 0.8
+    ttl: 3600  # 1 hour
+    
+  - cache_key: "exact_match"
+    type: "exact"
+    ttl: 600   # 10 minutes
+
+# Success callbacks for analytics
+success_callback: ["supabase", "posthog"]
+failure_callback: ["supabase"]
+
+# Custom callback for tracking usage in our database
+callbacks:
+  - callback_type: "supabase"
+    callback_vars:
+      supabase_url: os.environ/SUPABASE_URL
+      supabase_key: os.environ/SUPABASE_SERVICE_KEY
+      
+# Alerting configuration
+alerts:
+  - alert_type: "budget_alerts"
+    webhook_url: os.environ/SLACK_WEBHOOK_URL
+    threshold_percentage: 80  # Alert at 80% budget usage
+    
+  - alert_type: "cost_spike"
+    webhook_url: os.environ/SLACK_WEBHOOK_URL
+    spike_threshold: 200  # Alert if costs spike 200% above normal
+
+# Environment-specific overrides
+environment_variables:
+  production:
+    general_settings:
+      master_key: os.environ/LITELLM_MASTER_KEY_PROD
+      database_url: os.environ/LITELLM_DATABASE_URL_PROD
+      
+  development:
+    budgets:
+      - budget_id: "dev-budget"
+        max_budget: 10.0
+        time_period: "1mo"
